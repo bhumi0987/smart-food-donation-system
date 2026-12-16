@@ -8,8 +8,13 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
+app.use('/api/user', userRoutes);
+app.use('/api/food', foodRoutes);
 app.use('/user', userRoutes);
 app.use('/food', foodRoutes);
+app.get('/api', (req, res) => {
+    res.send('Smart Food Donation API');
+});
 app.get('/', (req, res) => {
     res.send('Smart Food Donation API');
 });
