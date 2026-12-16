@@ -35,14 +35,14 @@ export default function CreateDonation(){
                     <Inputbox label={"Food name"} placeholder={"Fresh vegetables"} set={setName}></Inputbox>
                     <Inputbox label={"Category"} placeholder={"Produce, pantry, prepared food..."} set={setCategory}></Inputbox>
                 </div>
-                <div className="mt-7 flex justify-center">
+                <div className="mt-7 flex flex-col items-center">
                     <Button label={"Publish donation"} onPress={async () => {
                         try {
                             await createFoodDonation({ name, category }, localStorage.getItem('token'));
                             setClicked(true);
                         } catch (requestError) {
                             console.error(requestError);
-                            setError("We couldn't publish your donation. Please try again.");
+                            setError(requestError.response?.data?.error || "We couldn't publish your donation. Please try again.");
                         }
                     }}></Button>
                     {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}

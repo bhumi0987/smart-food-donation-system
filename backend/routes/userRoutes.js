@@ -1,7 +1,9 @@
 const express=require('express');
 const route=express.Router();
 const User=require('./../models/user')
-const {jwtAuthMiddleware,generateToken}=require('./../jwt')
+const jwtModule=require('./../jwt')
+const jwtAuthMiddleware = jwtModule.jwtAuthMiddleware || (jwtModule.default && jwtModule.default.jwtAuthMiddleware);
+const generateToken = jwtModule.generateToken || (jwtModule.default && jwtModule.default.generateToken);
 route.post('/signup',async(req,res)=>{
     try{
         const { name, email, password } = req.body || {};
@@ -106,8 +108,11 @@ route.put('/profile/role',jwtAuthMiddleware,async(req,res)=>{
             return res.status(400).json({error:'newRole are required' });
         }
         const user=await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({error:"User not found"});
+        }
         user.role=newRole;
-        user.save();
+        await user.save();
         console.log("role updated");
         res.status(200).json({message:"role updated"});
     }catch(err){
@@ -122,7 +127,10 @@ route.get('/profile',jwtAuthMiddleware,async(req,res)=>{
     try{
         const userData=req.user
         const userId=userData._id || userData.id
-        const user=await User.findById(userId)
+        const user=await User.findById(userId).select('-password')
+        if (!user) {
+            return res.status(404).json({error:"User not found"});
+        }
         res.status(200).json({user})
     }catch(err){
         console.log(err);

@@ -15,6 +15,7 @@ export default function Signup(){
     const [name,setName] = useState("");
     const [email,setEmail] = useState("");
     const [password,setPassword] = useState("");
+    const [error,setError] = useState("");
     const navigate = useNavigate();
    
     return <div className="min-h-screen bg-[#f7f8f2] flex justify-center px-5">
@@ -25,17 +26,23 @@ export default function Signup(){
                 <Subheading label= {"Create an account to share food and support your community."}></Subheading>
                 <Inputbox label ={"Name"} placeholder={"rajat gupta"} set={setName}></Inputbox>
                 <Inputbox label ={"Email"} placeholder={"rajat@gmail.com"} set={setEmail}></Inputbox>
-                <Inputbox label ={"Password"} placeholder={"Create a password"} set={setPassword}></Inputbox>
+                <Inputbox label ={"Password"} placeholder={"Create a password"} set={setPassword} type="password"></Inputbox>
+                {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
                 <div className="pt-4">
                     <Button label={"Sign up"} onPress={ async ()=>{
-                        const res =await axios.post(`${API_BASE_URL}/user/signup`,
-                        {
-                            name:name,
-                            email:email,
-                            password:password
-                        })
-                        localStorage.setItem("token", "bearer "+res.data.token);
-                        navigate("/");
+                        setError("");
+                        try {
+                            const res =await axios.post(`${API_BASE_URL}/user/signup`,
+                            {
+                                name:name,
+                                email:email,
+                                password:password
+                            })
+                            localStorage.setItem("token", "bearer "+res.data.token);
+                            navigate("/");
+                        } catch (err) {
+                            setError(err.response?.data?.error || "Unable to create account. Please try again.");
+                        }
                     }}></Button>
                 </div>
                 <Bottom label ={"Already have an account?"} buttonText={"Signin"} to={'/signin'}></Bottom>

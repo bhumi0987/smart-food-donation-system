@@ -2,7 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
 const Food = require('../models/food');
-const { jwtAuthMiddleware } = require('../jwt');
+const jwtModule = require('../jwt');
+const jwtAuthMiddleware = jwtModule.jwtAuthMiddleware || (jwtModule.default && jwtModule.default.jwtAuthMiddleware);
 
 function getUserId(user) {
     return user._id || user.id;

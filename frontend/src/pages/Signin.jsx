@@ -11,17 +11,23 @@ import { useNavigate } from "react-router-dom";
 export default function Signin(){
     const [username,setUsername] = useState("");
     const [password,setPassword] = useState("");
+    const [error,setError] = useState("");
     const navigate = useNavigate();
 
     const handleSignin =async ()=>{
-        const { data } = await axios.post(`${API_BASE_URL}/user/signin`,
-            {
-                username:username,
-                password:password
-            }
-        );
-        localStorage.setItem("token", "bearer " + data.token);
-        navigate("/");
+        setError("");
+        try {
+            const { data } = await axios.post(`${API_BASE_URL}/user/signin`,
+                {
+                    username:username,
+                    password:password
+                }
+            );
+            localStorage.setItem("token", "bearer " + data.token);
+            navigate("/");
+        } catch (err) {
+            setError(err.response?.data?.error || "Unable to sign in. Please check your credentials.");
+        }
     }
 
     
@@ -32,7 +38,8 @@ export default function Signin(){
             <Heading label = {"Sign in"}></Heading>
             <Subheading label= {"Sign in to find and share food in your community."}></Subheading>
             <Inputbox label ={"Email or name"} placeholder={"you@example.com"} set ={setUsername}></Inputbox>
-            <Inputbox label ={"Password"} placeholder={"Enter your password"} set={setPassword}></Inputbox>
+            <Inputbox label ={"Password"} placeholder={"Enter your password"} set={setPassword} type="password"></Inputbox>
+            {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
             <div className="pt-4">
                 <Button label={"Sign in"} onPress={handleSignin}></Button>
             </div>

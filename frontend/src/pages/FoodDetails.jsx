@@ -13,11 +13,20 @@ export default function FoodDetails(){
     const [loading , setLoading] = useState(true);
     useEffect(()=>{
         const fetch = async()=>{
-            setFood(await getFoodDonation(id, localStorage.getItem('token')));
-            setLoading(false);
+            try {
+                setFood(await getFoodDonation(id, localStorage.getItem('token')));
+            } catch (err) {
+                if (err.response?.status === 401) {
+                    navigate('/signin');
+                    return;
+                }
+                setFood(null);
+            } finally {
+                setLoading(false);
+            }
         }   
         fetch()
-    },[id])
+    },[id, navigate])
     if(loading){
         return <Loading></Loading>
     }

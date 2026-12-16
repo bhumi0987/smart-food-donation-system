@@ -13,13 +13,22 @@ export default function MyDonations(){
 
   useEffect(()=>{
     async function fetch(){
-      const foodDonations = await getMyFoodDonations(localStorage.getItem('token'));
-      setDonations(foodDonations);
-      setLoading(false);
+      try {
+        const foodDonations = await getMyFoodDonations(localStorage.getItem('token'));
+        setDonations(foodDonations);
+      } catch (err) {
+        if (err.response?.status === 401) {
+          navigate("/signin");
+          return;
+        }
+        setDonations([]);
+      } finally {
+        setLoading(false);
+      }
 
     }
     fetch();
-  },[])
+  },[navigate])
 
   if(loading){
     return <Loading></Loading>
